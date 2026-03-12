@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thanh toán — Demo Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container" style="padding:2rem 0">
+    <h2>Checkout - One Page</h2>
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:1rem;margin-top:1rem;align-items:start">
+      <form id="checkoutForm" style="background:#fff;padding:1rem;border-radius:8px">
+        <h3>Thông tin khách hàng</h3>
+        <label>Họ & Tên<br><input name="name" required></label><br>
+        <label>Email<br><input name="email" type="email" required></label><br>
+        <h3>Địa chỉ giao hàng</h3>
+        <label>Địa chỉ<br><input name="address" required></label><br>
+        <label>Thành phố<br><input name="city" required></label><br>
+        <label>Mã ZIP<br><input name="zip" required></label><br>
+        <h3>Phương thức thanh toán</h3>
+        <label><input type="radio" name="pay" value="card" checked> Thẻ</label>
+        <label><input type="radio" name="pay" value="cod"> Thanh toán khi nhận hàng</label>
+        <div style="margin-top:1rem"><button class="btn" type="submit">Thanh toán và đặt hàng</button></div>
+      </form>
+
+      <aside style="background:#fff;padding:1rem;border-radius:8px">
+        <h3>Đơn hàng</h3>
+        <div id="checkoutItems"></div>
+        <div style="margin-top:1rem;font-weight:700">Tổng: ₫<span id="checkoutTotal">0</span></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_CART = 'demo_cart';
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem(STORAGE_CART))||[] }catch(e){ return []; } }
+    function render(){ const items = loadCart(); const wrap = document.getElementById('checkoutItems'); wrap.innerHTML=''; let total=0; items.forEach(it=>{ total += it.price*it.qty; const d = document.createElement('div'); d.style.display='flex'; d.style.justifyContent='space-between'; d.style.marginBottom='.5rem'; d.innerHTML = `<div>${it.title} x ${it.qty}</div><div>₫${it.price*it.qty}</div>`; wrap.appendChild(d); }); document.getElementById('checkoutTotal').textContent = total; }
+    document.addEventListener('DOMContentLoaded', ()=>{ render(); document.getElementById('checkoutForm').addEventListener('submit', e=>{ e.preventDefault(); alert('Đặt hàng thành công (demo)'); localStorage.removeItem(STORAGE_CART); window.location.href='index.html'; }); });
+  </script>
+</body>
+</html>

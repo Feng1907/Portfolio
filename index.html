@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa hàng mẫu — Demo Shop</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="topbar container">
+            <div class="logo">Demo<span>Shop</span></div>
+            <nav class="main-nav">
+                <ul class="menu">
+                    <li class="has-mega">Shop
+                        <div class="mega">
+                            <div class="col"><h4>Clothing</h4><img src="https://picsum.photos/id/1011/160/90" alt="clothing"><a href="#">Shirts</a><a href="#">Jackets</a></div>
+                            <div class="col"><h4>Shoes</h4><img src="https://picsum.photos/id/1025/160/90" alt="shoes"><a href="#">Sneakers</a><a href="#">Boots</a></div>
+                            <div class="col"><h4>Accessories</h4><img src="https://picsum.photos/id/1060/160/90" alt="accessories"><a href="#">Bags</a><a href="#">Hats</a></div>
+                        </div>
+                    </li>
+                    <li>Brands</li>
+                    <li>New</li>
+                    <li>Sale</li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <div class="search">
+                    <input id="searchInput" placeholder="Tìm sản phẩm nhanh..." autocomplete="off">
+                    <div id="autocomplete" class="autocomplete hidden"></div>
+                </div>
+                <div class="header-extra">
+                    <input id="visualSearchInput" type="file" accept="image/*" title="Tìm bằng ảnh" style="display:none">
+                    <button id="visualSearchBtn" title="Tìm bằng ảnh">📷</button>
+                    <button id="darkToggle" title="Chuyển chế độ tối">🌓</button>
+                </div>
+                <button id="cartBtn" class="cart-btn" aria-label="Cart">🛒 <span id="cartCount">0</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container shop">
+        <div id="flashSale" class="flash-sale hidden">FLASH SALE • Giảm giá độc quyền cho bạn! <span id="flashCountdown"></span></div>
+        <aside class="filters">
+            <h3>Bộ lọc</h3>
+            <div class="filter-group">
+                <label>Khoảng giá</label>
+                <div class="range-inputs">
+                    <input type="range" id="priceMin" min="0" max="500" value="0">
+                    <input type="range" id="priceMax" min="0" max="500" value="500">
+                </div>
+                <div class="price-values">₫<span id="minVal">0</span> - ₫<span id="maxVal">500</span></div>
+                <div id="priceChartWrap" style="margin-top:.75rem">
+                    <canvas id="priceChart" height="120"></canvas>
+                    <div id="priceSlider" style="margin-top:.5rem"></div>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Màu sắc</label>
+                <div id="colorFilters" class="swatches"></div>
+            </div>
+
+            <div class="filter-group">
+                <label>Kích thước</label>
+                <div class="sizes">
+                    <button data-size="S">S</button>
+                    <button data-size="M">M</button>
+                    <button data-size="L">L</button>
+                    <button data-size="XL">XL</button>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Thương hiệu</label>
+                <select id="brandFilter"><option value="">Tất cả</option></select>
+            </div>
+
+            <div class="filter-group">
+                <label>Sắp xếp</label>
+                <select id="sortSelect">
+                    <option value="popular">Phổ biến</option>
+                    <option value="price-asc">Giá: Thấp → Cao</option>
+                    <option value="price-desc">Giá: Cao → Thấp</option>
+                </select>
+            </div>
+        </aside>
+
+        <section class="products-area">
+            <div class="toolbar">
+                <div id="resultsInfo">Hiển thị <span id="resultCount">0</span> sản phẩm</div>
+            </div>
+
+            <section id="recentlyViewed" class="recently-viewed hidden">
+                <h4>Gần đây bạn xem</h4>
+                <div id="recentGrid" class="recent-grid"></div>
+            </section>
+
+            <div id="productsGrid" class="products-grid"></div>
+        </section>
+
+        <section class="mixmatch container">
+            <h3>Mix &amp; Match — Kéo thả để tạo set đồ</h3>
+            <div class="mix-area">
+                <div id="mixPalette" class="mix-palette"></div>
+                <div id="mixCanvas" class="mix-canvas">Kéo sản phẩm vào đây</div>
+            </div>
+                <div style="margin-top:.5rem">
+                    <label class="btn" for="uploadPng">Thêm ảnh PNG</label>
+                    <input id="uploadPng" type="file" accept="image/png" style="display:none">
+                    <button id="saveOutfit" class="btn">Lưu set</button>
+                    <button id="clearOutfit" class="btn">Xóa</button>
+                </div>
+
+                <div id="mmControls" class="mm-controls hidden">
+                    <h4>Chỉnh sửa</h4>
+                    <div>Rotate: <input id="rotateRange" type="range" min="-180" max="180" value="0"></div>
+                    <div>Scale: <input id="scaleRange" type="range" min="0.2" max="3" step="0.01" value="1"></div>
+                    <div style="margin-top:.5rem">
+                        <button id="bringForward" class="btn">Lên trên</button>
+                        <button id="sendBack" class="btn">Xuống dưới</button>
+                        <button id="deletePlaced" class="btn">Xóa</button>
+                    </div>
+                </div>
+        </section>
+    </main>
+
+    <!-- Product Detail Modal (PDP) -->
+    <div id="pdpModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close" id="pdpClose">✕</button>
+            <div class="pdp-grid">
+                <div class="gallery">
+                    <div class="main-image"><img id="pdpMainImg" src="" alt=""></div>
+                    <div class="thumbs" id="pdpThumbs"></div>
+                </div>
+                <div class="pdp-info">
+                    <h2 id="pdpTitle"></h2>
+                    <div id="pdpPrice" class="price"></div>
+                    <div class="variants">
+                        <div id="pdpColors" class="swatches"></div>
+                        <div id="pdpSizes" class="sizes"></div>
+                    </div>
+                                        <div style="display:flex;gap:.5rem">
+                                            <button id="pdpAdd" class="btn">Thêm vào giỏ</button>
+                                            <button id="pdpTry" class="btn">Try On (AR)</button>
+                                        </div>
+                    <div class="tabs">
+                        <button data-tab="desc" class="active">Mô tả</button>
+                        <button data-tab="spec">Thông số</button>
+                        <button data-tab="reviews">Đánh giá</button>
+                    </div>
+                    <div id="tabContent" class="tab-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Spin Wheel (Exit intent) -->
+        <div id="spinModal" class="modal hidden">
+            <div class="modal-content">
+                <button class="close" id="spinClose">✕</button>
+                <h3>Quay thưởng may mắn</h3>
+                <div style="text-align:center;margin:1rem 0">
+                    <button id="spinBtn" class="btn">Quay</button>
+                </div>
+                <div id="spinResult"></div>
+            </div>
+        </div>
+
+        <!-- Social proof notifications -->
+        <div id="socialProof" class="social-proof"></div>
+
+    <!-- Mini Cart Drawer -->
+    <aside id="miniCart" class="mini-cart hidden">
+        <button id="closeCart" class="close">✕</button>
+        <h3>Giỏ hàng</h3>
+        <div id="cartItems" class="cart-items"></div>
+        <div class="cart-footer">
+            <div>Tổng: ₫<span id="cartTotal">0</span></div>
+            <button id="checkout" class="btn">Thanh toán</button>
+        </div>
+    </aside>
+
+    <!-- Quick View -->
+    <div id="quickView" class="quickview modal hidden">
+        <div class="modal-content">
+            <button class="close" onclick="closeQuickView()">✕</button>
+            <div style="display:flex;gap:1rem;align-items:center">
+                <img class="qv-img" src="" style="width:220px;height:160px;object-fit:cover;border-radius:6px">
+                <div>
+                    <h3 class="qv-title"></h3>
+                    <div class="qv-price" style="color:#2ecc71;font-weight:700;margin:6px 0"></div>
+                    <p style="color:#666">Xem mô tả nhanh và thêm vào giỏ hàng.</p>
+
+    <section class="hero-shop">
+        <div class="container">
+            <img src="https://picsum.photos/1200/420?random=10" alt="Shop banner">
+            <div class="hero-caption">
+                <h2>Khám phá bộ sưu tập mới</h2>
+                <p>Ưu đãi đặc biệt hôm nay — chọn phong cách của bạn.</p>
+                <button class="btn" onclick="window.location.href='#products'">Mua ngay</button>
+            </div>
+        </div>
+    </section>
+                    <div style="margin-top:8px"><button class="btn qv-add">Thêm vào giỏ</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky buy bar for PDP -->
+    <div id="stickyBuy" class="sticky-buy hidden">
+        <div> <strong id="stickyTitle">Sản phẩm</strong> • <span id="stickyPrice">₫0</span></div>
+        <div><button id="stickyAdd" class="btn">Thêm vào giỏ</button></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
